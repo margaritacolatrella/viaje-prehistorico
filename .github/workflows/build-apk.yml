@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'Viaje_Prehistorico_corregido_v1.0.1.zip'
+      - 'Viaje_Prehistorico_revision_android.zip'
       - '.github/workflows/build-apk.yml'
 
 jobs:
@@ -25,16 +25,17 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Extraer el proyecto
+      - name: Extraer y localizar el proyecto
+        id: project
         run: |
-          test -f Viaje_Prehistorico_corregido_v1.0.1.zip
-          mkdir app
-          unzip -q Viaje_Prehistorico_corregido_v1.0.1.zip -d app
-          test -f app/package.json
-          test -f app/capacitor.config.json
+          unzip -q Viaje_Prehistorico_revision_android.zip -d app
+          PROJECT_DIR="$(find app -name package.json -printf '%h\n' | head -n 1)"
+          test -n "$PROJECT_DIR"
+          test -f "$PROJECT_DIR/capacitor.config.json"
+          echo "dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
 
       - name: Instalar dependencias y preparar Android
-        working-directory: app
+        working-directory: ${{ steps.project.outputs.dir }}
         run: |
           npm install
           npm run prepare-www
@@ -42,7 +43,7 @@ jobs:
           npx cap sync android
 
       - name: Compilar APK
-        working-directory: app/android
+        working-directory: ${{ steps.project.outputs.dir }}/android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
@@ -51,5 +52,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Viaje-Prehistorico-APK
-          path: app/android/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ steps.project.outputs.dir }}/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
