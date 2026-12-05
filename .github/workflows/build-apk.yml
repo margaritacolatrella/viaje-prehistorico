@@ -28,7 +28,7 @@ jobs:
       - name: Extraer y localizar el proyecto
         id: project
         run: |
-          unzip -q Viaje_Prehistorico_revision_android.zip -d app
+         unzip -q Viaje_Prehistorico_v1.0.2_con_sonido.zip -d app
           PROJECT_DIR="$(find app -name package.json -printf '%h\n' | head -n 1)"
           test -n "$PROJECT_DIR"
           test -f "$PROJECT_DIR/capacitor.config.json"
